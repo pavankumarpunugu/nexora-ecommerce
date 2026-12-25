@@ -1,0 +1,10 @@
+{% extends "store/base.html" %}{% block body %}
+<div class="two"><div class="pic">{% if p.photo %}<img src="{{ p.photo }}" alt="{{ p.name }}">{% else %}{{ p.name|first }}{% endif %}</div>
+<div><h1>{{ p.name }}</h1><p>{{ p.category.name }}</p><h2>₹{{ p.price }}</h2><p>{{ p.description }}</p>
+{% if p.stock %}<p>{{ p.stock }} in stock</p><form class="row" method="post" action="/cart/">{% csrf_token %}<input type="hidden" name="product" value="{{ p.pk }}"><input type="number" name="qty" value="1" min="1" max="{{ p.stock }}" aria-label="Quantity"><button name="action" value="add">Add to cart</button></form>{% else %}<p>Out of stock</p>{% endif %}</div></div>
+<form method="post" action="/wishlist/">{% csrf_token %}<input type="hidden" name="product" value="{{ p.pk }}"><button>Save or remove from wishlist</button></form>
+<h2>Reviews{% if rating %} ({{ rating|floatformat:1 }} of 5){% endif %}</h2>
+{% for r in reviews %}<div class="line">{{ r.user.username }}: {{ r.rating }}/5. {{ r.comment }}</div>{% empty %}<p>No reviews yet.</p>{% endfor %}
+{% if can_review %}<form class="row" method="post" action="/product/{{ p.pk }}/review/">{% csrf_token %}<input type="number" name="rating" min="1" max="5" required aria-label="Rating"><input name="comment" placeholder="Your review"><button>Post review</button></form>{% endif %}
+{% if related %}<h2>You may also like</h2><div class="grid">{% for p in related %}<div>{% include "store/card.html" %}</div>{% endfor %}</div>{% endif %}
+{% endblock %}

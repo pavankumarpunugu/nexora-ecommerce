@@ -1,0 +1,8 @@
+{% extends "store/base.html" %}{% block body %}
+<style>.pay{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin:32px 0;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px #10142622}
+.pay>div,.pay>form{padding:36px}.sum{background:var(--ink);color:#fff}.sum b{display:block;font-size:40px}.pay form{background:#fff}.pay input,.pay select,.pay button{width:100%;margin:4px 0 14px}.pay input{background:var(--bg)}.duo{display:flex;gap:12px}</style>
+<div class="pay"><div class="sum">Nexora order #{{ order.pk }}<b>₹{{ order.total }}</b>Includes tax ₹{{ order.tax }} and shipping ₹{{ order.shipping }}<p><strong>Demo payment page. No money is charged.</strong><br>Never enter real card details.</p></div>
+<form method="post">{% csrf_token %}<label>Card number<input value="4242 4242 4242 4242" readonly></label>
+<div class="duo"><label>Expiry<input value="12 / 34" readonly></label><label>CVC<input value="123" readonly></label></div>
+<label>Test result<select name="outcome"><option value="success">Payment succeeds</option><option value="decline">Card is declined</option></select></label>
+<button>Pay ₹{{ order.total }}</button><a href="/orders/">Back to my orders</a></form></div>{% endblock %}

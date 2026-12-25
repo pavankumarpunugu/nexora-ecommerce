@@ -1,0 +1,2 @@
+{% extends "store/base.html" %}{% block body %}<h1>{{ title|default:"Log in" }}</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button>{{ title|default:"Log in" }}</button></form>{% if not title %}<p><a href="/accounts/password_reset/">Forgot password?</a></p>{% endif %}{% endblock %}

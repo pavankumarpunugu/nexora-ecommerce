@@ -1,0 +1,6 @@
+{% extends "store/base.html" %}{% block body %}<h1>My orders</h1>
+{% for o in orders %}<div class="line"><strong>Order #{{ o.pk }}</strong>: {{ o.get_status_display }}, ₹{{ o.total }} ({{ o.get_payment_method_display }}{% if o.paid %}, paid{% endif %})<br>{% for i in o.items.all %}{{ i.product.name }} × {{ i.quantity }}{% if not forloop.last %}, {% endif %}{% endfor %}
+{% if o.tracking_number %}<br>Tracking number: {{ o.tracking_number }}{% endif %}
+{% if o.return_request %}<br>Return: {{ o.return_request.status }}{% elif o.status == "delivered" %}<form class="row" method="post" action="/orders/{{ o.pk }}/return/">{% csrf_token %}<input name="reason" required maxlength="300" placeholder="Reason for return"><button>Request return</button></form>{% endif %}
+{% if not o.paid and o.status == "pending" or not o.paid and o.status == "processing" %}<form class="row" method="post" action="/orders/{{ o.pk }}/cancel/">{% csrf_token %}{% if o.pay_url %}<a class="btn" href="{{ o.pay_url }}">Pay now</a>{% endif %}<button>Cancel order</button></form>{% endif %}</div>
+{% empty %}<p>No orders yet. <a href="/">Start shopping</a></p>{% endfor %}{% endblock %}

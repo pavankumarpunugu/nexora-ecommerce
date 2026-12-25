@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexora</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#101426;--violet:#7657ff;--indigo:#536dff;--mist:#eae7ff;--bg:#f8f9fc;--coral:#ff7b72}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif}
+a{color:inherit;text-decoration:none}.wrap{max-width:1120px;margin:auto;padding:0 20px}
+nav{background:var(--ink);color:#fff;padding:14px 0}nav .wrap,.row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;font-size:22px;margin-right:auto}
+.hero{background:var(--mist);border-radius:4px 80px 4px 4px;padding:56px 32px;margin:24px 0}
+h1{font-size:clamp(30px,6vw,56px);line-height:1.05;margin:0 0 12px;max-width:14ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px;margin:24px 0}
+.pic{aspect-ratio:4/5;border-radius:4px 48px 4px 4px;background:var(--mist);display:grid;place-items:center;font-size:64px;font-weight:800;color:var(--violet);overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;transition:transform .3s}a:hover .pic img{transform:scale(1.05)}
+input,select,textarea,button,.btn{font:inherit;padding:10px 16px;border-radius:8px;border:1px solid #d8d9e6;background:#fff;color:var(--ink)}
+button,.btn{background:var(--violet);border-color:var(--violet);color:#fff;font-weight:600;cursor:pointer}button:hover,.btn:hover{background:var(--indigo)}
+nav button{padding:4px 12px}:focus-visible{outline:3px solid var(--coral)}
+.line{border-bottom:1px solid #e3e4ee;padding:14px 0}.msg{background:var(--mist);padding:10px 16px;border-radius:8px;margin-top:16px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px;margin:32px 0}textarea{width:100%}
+footer{margin-top:64px;padding:24px 0;border-top:1px solid #e3e4ee}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.bar{background:linear-gradient(90deg,var(--violet),var(--indigo));color:#fff;text-align:center;padding:6px;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:rgba(16,20,38,.92);backdrop-filter:blur(10px)}
+.hero{background:radial-gradient(circle at 85% 20%,#42d9e866,transparent 40%),linear-gradient(120deg,#eae7ff,#fff);padding:80px 40px;border-radius:8px 140px 8px 8px}
+.pic{background:linear-gradient(160deg,#eae7ff,#cfd8ff);transition:transform .25s,box-shadow .25s}
+a:hover>.pic{transform:translateY(-6px);box-shadow:0 18px 30px #536dff33}
+.tiles{display:flex;gap:14px;flex-wrap:wrap}.tiles a{flex:1;min-width:180px;background:var(--ink);color:#fff;padding:28px;border-radius:4px 40px 4px 4px}
+.msg{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;z-index:9;animation:toast 4s forwards}
+@keyframes toast{0%{opacity:0;transform:translateY(16px)}10%,85%{opacity:1;transform:none}100%{opacity:0;visibility:hidden}}
+@view-transition{navigation:auto}
+</style></head><body>
+<div class="bar">Use code WELCOME10 for 10% off your order</div>
+<nav><div class="wrap"><a class="brand" href="/">Nexora</a><a href="/cart/">Cart</a><a href="/wishlist/">Wishlist</a>
+{% if user.is_authenticated %}<a href="/orders/">My orders</a><a href="/profile/">Profile</a><a href="/notifications/">Alerts</a>{% if user.is_staff %}<a href="/dashboard/">Dashboard</a><a href="/admin/">Manage store</a>{% endif %}
+<form method="post" action="/accounts/logout/">{% csrf_token %}<button>Log out</button></form>
+{% else %}<a href="/accounts/login/">Log in</a><a href="/signup/">Sign up</a>{% endif %}</div></nav>
+<main class="wrap">{% for m in messages %}<div class="msg" role="status">{{ m }}</div>{% endfor %}{% block body %}{% endblock %}</main>
+<footer class="wrap"><form class="row" method="post" action="/subscribe/">{% csrf_token %}<input type="email" name="email" required placeholder="Email for updates" aria-label="Email"><button>Subscribe</button></form>
+<p><a href="/contact/">Help and contact</a></p>Nexora, a portfolio store. No real payments are taken.</footer><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>if(window.gsap&&!matchMedia("(prefers-reduced-motion:reduce)").matches){gsap.from(".hero>*",{y:30,opacity:0,stagger:.12,duration:.7});
+document.querySelectorAll("[data-count]").forEach(e=>{const o={v:0};gsap.to(o,{v:+e.dataset.count,duration:1,onUpdate:()=>e.textContent=Math.round(o.v).toLocaleString("en-IN")})})}</script></body></html>

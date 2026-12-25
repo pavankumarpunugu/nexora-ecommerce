@@ -1,0 +1,2 @@
+{% extends "store/base.html" %}{% block body %}<h1>Wishlist</h1>
+<div class="grid">{% for i in items %}{% with p=i.product %}<div>{% include "store/card.html" %}<form method="post">{% csrf_token %}<input type="hidden" name="product" value="{{ p.pk }}"><button>Remove</button></form></div>{% endwith %}{% empty %}<p>Nothing saved yet. <a href="/">Browse products</a></p>{% endfor %}</div>{% endblock %}

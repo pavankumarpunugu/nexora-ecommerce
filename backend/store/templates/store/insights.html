@@ -1,0 +1,4 @@
+{% extends "store/base.html" %}{% block body %}<h1>AI insights</h1>
+<h2>Revenue forecast, next 7 days</h2>{% if f %}{% for d in f.days %}<div class="line">{{ d.day }}: ₹{{ d.value }}</div>{% endfor %}<p>An estimate, not a promise. Average daily error on the last 7 days: ₹{{ f.error }}.</p>{% else %}<p>Needs at least 21 days of order history.</p>{% endif %}
+<h2>Customer segments</h2>{% for g in segments %}<div class="line">Group {{ forloop.counter }}: {{ g.customers }} customers, {{ g.orders }} orders and ₹{{ g.spend }} on average, last order {{ g.idle }} days ago</div>{% empty %}<p>Needs at least 6 customers with orders.</p>{% endfor %}
+<h2>Review sentiment</h2>{% for label, n in sentiment.items %}<div class="line">{{ label }}: {{ n }}</div>{% endfor %}<p>Trained on a small sample set, so treat results as a rough guide.</p>{% endblock %}

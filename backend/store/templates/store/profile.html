@@ -1,0 +1,4 @@
+{% extends "store/base.html" %}{% block body %}<h1>Your profile</h1><div class="two">
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Save profile</button><p><a href="/accounts/password_change/">Change password</a></p></form>
+<div><h2>Addresses</h2>{% for a in addresses %}<form method="post" class="row line">{% csrf_token %}<span>{{ a.text }}</span><button name="delete" value="{{ a.pk }}">Delete</button></form>{% empty %}<p>No saved addresses.</p>{% endfor %}
+<form method="post">{% csrf_token %}<textarea name="address" rows="3" required aria-label="New address"></textarea><button>Add address</button></form></div></div>{% endblock %}

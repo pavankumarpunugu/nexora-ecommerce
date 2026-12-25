@@ -1,0 +1,4 @@
+{% extends "store/base.html" %}{% block body %}<h1>Help and contact</h1><div class="two">
+<div><h2>Common questions</h2><p><strong>Delivery fee?</strong><br>₹99, free from ₹1999.</p><p><strong>Returns?</strong><br>Request one from My orders after delivery.</p><p><strong>Payment?</strong><br>Cash on delivery, or card in test mode when enabled.</p></div>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Send message</button></form></div>
+{% for t in tickets %}<div class="line"><strong>{{ t.subject }}</strong> ({{ t.status }}){% if t.reply %}<br>Reply: {{ t.reply }}{% endif %}</div>{% endfor %}{% endblock %}

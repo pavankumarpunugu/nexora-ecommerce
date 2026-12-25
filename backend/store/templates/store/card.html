@@ -1,0 +1,1 @@
+<a href="/product/{{ p.pk }}/"><div class="pic">{% if p.photo %}<img src="{{ p.photo }}" alt="{{ p.name }}" loading="lazy">{% else %}{{ p.name|first }}{% endif %}</div><strong>{{ p.name }}</strong><br>₹{{ p.price }}</a>

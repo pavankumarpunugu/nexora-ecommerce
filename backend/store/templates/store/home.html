@@ -1,0 +1,15 @@
+{% extends "store/base.html" %}{% block body %}
+{% if not browsing %}<section class="hero"><h1>Everyday pieces, ready to wear</h1><p>Fashion, footwear and accessories, with cash on delivery.</p><a class="btn" href="#shop">Shop the collection</a></section>
+<h2>Shop by category</h2><div class="tiles">{% for c in categories %}<a href="?category={{ c.pk }}#shop"><strong>{{ c.name }}</strong><br>{{ c.n }} product{{ c.n|pluralize }}</a>{% endfor %}</div>
+{% if best %}<h2>Best sellers</h2><div class="grid">{% for p in best %}<div>{% include "store/card.html" %}</div>{% endfor %}</div>{% endif %}
+<h2>New arrivals</h2>{% endif %}
+<form class="row" id="shop"><input name="q" value="{{ request.GET.q }}" placeholder="Search products" aria-label="Search">
+<select name="category" aria-label="Category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.pk }}" {% if request.GET.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+<select name="sort" aria-label="Sort"><option value="">Newest</option><option value="price" {% if request.GET.sort == "price" %}selected{% endif %}>Price: low to high</option><option value="-price" {% if request.GET.sort == "-price" %}selected{% endif %}>Price: high to low</option></select><select name="brand" aria-label="Brand"><option value="">All brands</option>{% for b in brands %}<option value="{{ b.pk }}" {% if request.GET.brand == b.pk|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select>
+<input type="number" name="min" min="0" value="{{ request.GET.min }}" placeholder="Min ₹" aria-label="Minimum price"><input type="number" name="max" min="0" value="{{ request.GET.max }}" placeholder="Max ₹" aria-label="Maximum price">
+<select name="rating" aria-label="Rating"><option value="">Any rating</option><option value="4" {% if request.GET.rating == "4" %}selected{% endif %}>4 and above</option><option value="3" {% if request.GET.rating == "3" %}selected{% endif %}>3 and above</option></select>
+<label><input type="checkbox" name="stock" value="1" {% if request.GET.stock %}checked{% endif %}> In stock</label><button>Apply</button></form>
+<div class="grid">{% for p in page %}<div>{% include "store/card.html" %}</div>{% empty %}<p>No products match. <a href="/">Clear filters</a></p>{% endfor %}</div>
+<p>{% if page.has_previous %}<a class="btn" href="?{{ query }}&page={{ page.previous_page_number }}">Previous</a>{% endif %} {% if page.has_next %}<a class="btn" href="?{{ query }}&page={{ page.next_page_number }}">Next</a>{% endif %}</p>
+{% if praise and not browsing %}<h2>What customers say</h2><div class="grid">{% for r in praise %}<blockquote>{{ r.comment }}<br><strong>{{ r.user.username }}</strong> on {{ r.product.name }}</blockquote>{% endfor %}</div>{% endif %}
+{% endblock %}

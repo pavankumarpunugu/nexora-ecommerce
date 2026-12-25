@@ -1,0 +1,1 @@
+{% extends "store/base.html" %}{% block body %}<h1>Alerts</h1>{% for n in notes %}<div class="line">{{ n.text }} <small>{{ n.created_at|date:"d M, H:i" }}</small></div>{% empty %}<p>No alerts yet. Order updates appear here.</p>{% endfor %}{% endblock %}

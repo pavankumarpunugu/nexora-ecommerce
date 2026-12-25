@@ -1,0 +1,4 @@
+{% extends "store/base.html" %}{% block body %}<h1>Your cart</h1>
+{% for l in lines %}<div class="row line"><strong>{{ l.p.name }}</strong><form class="row" method="post">{% csrf_token %}<input type="hidden" name="product" value="{{ l.p.pk }}"><input type="number" name="qty" value="{{ l.qty }}" min="0" max="{{ l.p.stock }}" aria-label="Quantity"><button>Update</button></form><span>₹{{ l.sum }}</span></div>
+{% empty %}<p>Your cart is empty. <a href="/">Browse products</a></p>{% endfor %}
+{% if lines %}<h2>Total ₹{{ total }}</h2><p>Set a quantity to 0 to remove an item.</p><a class="btn" href="/checkout/">Checkout</a>{% endif %}{% endblock %}
