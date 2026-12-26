@@ -1,3 +1,4 @@
+from .validators import product_path, check_image
 from decimal import Decimal
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.conf import settings
@@ -30,7 +31,8 @@ class Product(models.Model):
     @property
     def discount(self):
         return int((self.mrp - self.price) * 100 / self.mrp) if self.mrp and self.mrp > self.price else 0
-    image = models.ImageField(upload_to="products/", blank=True)
+    image = models.ImageField(upload_to=product_path, validators=[check_image], blank=True)
+    source_url = models.CharField(max_length=300, blank=True, editable=False)
     brand = models.ForeignKey(Brand, null=True, blank=True, on_delete=models.SET_NULL)
 
     @property

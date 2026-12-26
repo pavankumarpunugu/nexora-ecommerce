@@ -176,3 +176,5 @@ REST_FRAMEWORK.update({
     "DEFAULT_THROTTLE_RATES": {"anon": "100/min", "user": "300/min"},
 })
 SPECTACULAR_SETTINGS = {"TITLE": "Nexora API", "VERSION": "1.0"}
+
+STATICFILES_DIRS = [BASE_DIR / "static"]

@@ -91,3 +91,8 @@ class StockLogAdmin(admin.ModelAdmin):
 from .models import Ticket, Subscriber
 admin.site.register(Ticket)
 admin.site.register(Subscriber)
+
+admin.site.site_header = "Nexora Store Manager"
+admin.site.site_title = "Nexora"
+admin.site.index_title = "Manage your store"
+admin.site.site_url = "/"

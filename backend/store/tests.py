@@ -176,3 +176,52 @@ class ImportPhotoTests(APITestCase):
             call_command("import_photos", verbosity=0); call_command("import_photos", verbosity=0)
         p = Product.objects.get(name="Phone X")
         self.assertEqual((p.image_url, p.gallery.count(), p.discount > 0), ("https://e.com/1.jpg", 1, True))
+
+class LocalImageTests(APITestCase):
+    def test_localize_filter_and_upload_rules(self):
+        import tempfile, pathlib
+        from unittest.mock import patch
+        from django.core.exceptions import ValidationError
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.core.management import call_command
+        from django.test import override_settings
+        from .validators import check_image
+        cat = Category.objects.create(name="C")
+        p = Product.objects.create(category=cat, name="Phone", price=80, mrp=100, stock=1, image_url="https://e.com/a.jpg")
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        with override_settings(BASE_DIR=tmp), patch("store.management.commands.localize_images.DIR", tmp), patch("store.management.commands.localize_images.download", return_value=("image/jpeg", b"x")):
+            call_command("localize_images", verbosity=0)
+        p.refresh_from_db()
+        self.assertEqual((p.image_url, p.source_url), (f"/static/store/products/{p.pk}.jpg", "https://e.com/a.jpg"))
+        self.assertContains(self.client.get("/?off=20"), "20% off or more")
+        with self.assertRaises(ValidationError): check_image(SimpleUploadedFile("a.svg", b"x"))
+
+class PexelsTests(APITestCase):
+    def test_fetch_writes_resized_jpeg_and_manifest(self):
+        import io, csv, tempfile, pathlib
+        from unittest.mock import patch
+        from PIL import Image
+        from scripts import fetch_product_images as f
+        buf = io.BytesIO(); Image.new("RGBA", (2400, 2400)).save(buf, "PNG")
+        p = Product.objects.create(category=Category.objects.create(name="Home"), name="Lamp", price=10, stock=1)
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        photo = {"url": "https://pexels.com/p/1", "photographer": "A", "src": {"large2x": "x"}}
+        with patch.object(f, "ASSETS", tmp), patch.object(f, "MANIFEST", tmp / "m.csv"), patch.object(f, "search", return_value=photo), patch.object(f, "get", return_value=buf.getvalue()):
+            f.run("key")
+        p.refresh_from_db()
+        self.assertTrue(p.image_url.startswith("/static/assets/products/home/"))
+        self.assertEqual(Image.open(next(tmp.glob("home/*.jpg"))).size, (900, 900))
+        self.assertEqual(next(csv.DictReader((tmp / "m.csv").open()))["status"], "needs_review")
+
+class BuyNowTests(APITestCase):
+    def test_buy_now_home_and_admin_name(self):
+        User.objects.create_superuser("boss2", "", "pass12345")
+        p = Product.objects.create(category=Category.objects.create(name="C"), name="P", price=10, stock=2)
+        self.assertContains(self.client.get(f"/product/{p.pk}/"), "Buy now")
+        r = self.client.post("/cart/", {"product": p.pk, "qty": 1, "action": "buy"})
+        self.assertEqual(r.url, "/checkout/")
+        self.assertContains(self.client.get("/"), ">Home</a>")
+        self.client.login(username="boss2", password="pass12345")
+        page = self.client.get("/admin/")
+        self.assertContains(page, "Nexora Store Manager")
+        self.assertNotContains(page, "Django administration")

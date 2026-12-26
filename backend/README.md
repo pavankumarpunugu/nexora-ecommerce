@@ -35,3 +35,6 @@ Without a Stripe key, card orders use a clearly labelled demo payment page.
 
 ## Demo product photos
 `python manage.py import_photos` loads demo products and photo links from dummyjson.com (runs during the Render build).
+
+## Pexels photos
+Set `PEXELS_API_KEY`, then run `python scripts/fetch_product_images.py`. Review `docs/IMAGE_MANIFEST.csv`: results are search matches, not guaranteed exact models.

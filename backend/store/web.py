@@ -47,11 +47,20 @@ def home(request):
     if g.get("rating") in ("3", "4"):
         good = Review.objects.values("product").annotate(a=Avg("rating")).filter(a__gte=g["rating"]).values("product")
         qs = qs.filter(pk__in=good)
+    if g.get("off") in ("10", "20"):
+        qs = qs.filter(mrp__gte=F("price") * 100 / (100 - int(g["off"])))
+    chips = []
+    for key in ("q", "category", "brand", "min", "max", "rating", "off", "stock"):
+        if g.get(key):
+            rest = g.copy(); rest.pop(key); rest.pop("page", None)
+            label = {"q": "Search: " + g[key], "category": "Category", "brand": "Brand", "min": "Min ₹" + g[key],
+                     "max": "Max ₹" + g[key], "rating": g[key] + "★ and up", "off": g[key] + "% off or more", "stock": "In stock"}[key]
+            chips.append((label, rest.urlencode()))
     query = g.copy(); query.pop("page", None)
     with_photo = active().exclude(image="", image_url="")
     categories = list(Category.objects.annotate(n=Count("products", filter=Q(products__is_active=True))).filter(n__gt=0).order_by("name"))
     for c in categories: c.cover = with_photo.filter(category=c).first()
-    return render(request, "store/home.html", {"hero": with_photo.first(), "tiles": categories,"page": Paginator(qs, 12).get_page(g.get("page")),
+    return render(request, "store/home.html", {"chips": chips, "hero": with_photo.first(), "tiles": categories,"page": Paginator(qs, 12).get_page(g.get("page")),
         "categories": Category.objects.annotate(n=Count("products", filter=Q(products__is_active=True))).order_by("name"),
         "best": active().annotate(sold=Sum("orderitem__quantity", filter=~Q(orderitem__order__status="cancelled"))).filter(sold__gt=0).order_by("-sold")[:4],
         "praise": Review.objects.filter(rating__gte=4).exclude(comment="").select_related("user", "product")[:3],
@@ -76,11 +85,13 @@ def cart(request):
         p = get_object_or_404(active(), pk=request.POST.get("product", "0") or 0)
         try: qty = int(request.POST.get("qty", 1))
         except ValueError: qty = 1
-        if request.POST.get("action") == "add": qty += items.get(str(p.pk), 0)
+        if request.POST.get("action") in ("add", "buy"): qty += items.get(str(p.pk), 0)
         qty = min(max(qty, 0), p.stock)
         if qty: items[str(p.pk)] = qty
         else: items.pop(str(p.pk), None)
         request.session["cart"] = items
+        if request.POST.get("action") == "buy" and qty:
+            return redirect("checkout")
         messages.success(request, "Cart updated")
         return redirect("cart")
     lines, total = cart_lines(request)
@@ -232,4 +243,10 @@ def return_order(request, pk):
 
 def credits(request):
     from .catalog import manifest
-    return render(request, "store/credits.html", {"rows": manifest()})
+    import csv
+    path = settings.BASE_DIR / "docs" / "IMAGE_MANIFEST.csv"
+    pexels = []
+    if path.exists():
+        with path.open(newline="", encoding="utf-8") as f:
+            pexels = [r for r in csv.DictReader(f) if r["license"] == "Pexels License"]
+    return render(request, "store/credits.html", {"rows": manifest(), "pexels": pexels})

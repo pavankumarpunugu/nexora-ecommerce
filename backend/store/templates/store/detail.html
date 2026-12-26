@@ -3,7 +3,7 @@
 <div><h1>{{ p.name }}</h1><p>{{ p.category.name }}</p><h2>₹{{ p.price }}{% if p.discount %} <s>₹{{ p.mrp }}</s> {{ p.discount }}% off{% endif %}</h2>
 {% for k, v in specs %}<div class="line"><strong>{{ k }}</strong>: {{ v }}</div>{% endfor %}
 <div class="row">{% for g in p.gallery.all %}<a href="{{ g.url }}" target="_blank" rel="noopener"><img src="{{ g.url }}" alt="{{ p.name }} photo" width="80"></a>{% endfor %}</div><p>{{ p.description }}</p>
-{% if p.stock %}<p>{{ p.stock }} in stock</p><form class="row" method="post" action="/cart/">{% csrf_token %}<input type="hidden" name="product" value="{{ p.pk }}"><input type="number" name="qty" value="1" min="1" max="{{ p.stock }}" aria-label="Quantity"><button name="action" value="add">Add to cart</button></form>{% else %}<p>Out of stock</p>{% endif %}</div></div>
+{% if p.stock %}<p>{{ p.stock }} in stock</p><form class="row" method="post" action="/cart/">{% csrf_token %}<input type="hidden" name="product" value="{{ p.pk }}"><input type="number" name="qty" value="1" min="1" max="{{ p.stock }}" aria-label="Quantity"><button name="action" value="add">Add to cart</button><button name="action" value="buy">Buy now</button></form>{% else %}<p>Out of stock</p>{% endif %}</div></div>
 <form method="post" action="/wishlist/">{% csrf_token %}<input type="hidden" name="product" value="{{ p.pk }}"><button>Save or remove from wishlist</button></form>
 <h2>Reviews{% if rating %} ({{ rating|floatformat:1 }} of 5){% endif %}</h2>
 {% for r in reviews %}<div class="line">{{ r.user.username }}: {{ r.rating }}/5. {{ r.comment }}</div>{% empty %}<p>No reviews yet.</p>{% endfor %}

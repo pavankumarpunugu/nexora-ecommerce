@@ -44,9 +44,24 @@ button,.btn{border-radius:999px;padding:11px 24px}input,select{border-radius:999
 form#shop{background:#fff;padding:14px;border-radius:24px;box-shadow:0 4px 20px #3b2f8012;margin-top:32px}#shop input[type=number]{width:110px}
 @media(max-width:760px){.hero{grid-template-columns:1fr;padding:28px}.hero svg{display:none}}
 .heroimg{width:100%;max-height:360px;object-fit:contain}.cover{display:block;width:100%;height:120px;object-fit:contain;background:#fff;border-radius:12px;margin-bottom:10px}@media(max-width:760px){.heroimg{display:none}}
+</style><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#f8f9fc;color:#171a2b;font-variant-numeric:tabular-nums}
+.wrap{max-width:1440px}.bar{background:#101426}small{color:#777e93}.sku{font-family:"JetBrains Mono",monospace;font-size:12px}
+button,.btn{background:#101426;border-color:#101426;border-radius:8px}button:hover,.btn:hover{background:#7657ff}input,select,textarea{border-radius:8px;border-color:#e2e8f0}
+.hero{position:relative;background:#fff;border:1px solid #e2e8f0;border-radius:16px;min-height:380px}.hero h1 span{color:#7657ff}
+.heroimg{object-fit:contain;object-position:right}
+.card{border:1px solid #e2e8f0;border-radius:16px;box-shadow:none}.card:hover{transform:translateY(-2px);box-shadow:0 12px 24px #10142614}
+.card .pic{background:#fff;padding:8px;border-radius:8px;aspect-ratio:1}.card .pic img{object-fit:contain}.card:hover .pic img{transform:scale(1.04)}
+.card b{color:#171a2b}.card em{color:#0f9d76;font-style:normal;font-weight:600}
+.fallback{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:center;background:#eae7ff88;border-radius:8px;font-size:14px;font-weight:600;color:#171a2b;padding:12px}
+.strip{display:flex;gap:24px;overflow-x:auto;padding:14px 0;border-bottom:1px solid #e2e8f0}.strip a{flex:none;text-align:center;font-size:13px;font-weight:600}
+.strip img{display:block;width:64px;height:64px;object-fit:contain;background:#fff;border:1px solid #e2e8f0;border-radius:16px;margin:0 auto 6px}
+.tiles a{background:#fff;color:#171a2b;border:1px solid #e2e8f0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.chips a{background:#eae7ff;padding:4px 12px;border-radius:8px;font-size:14px}
 </style></head><body>
 <div class="bar">Use code WELCOME10 for 10% off your order</div>
-<nav><div class="wrap"><a class="brand" href="/">Nexora</a><a href="/cart/">Cart</a><a href="/wishlist/">Wishlist</a>
+<nav><div class="wrap"><a class="brand" href="/">Nexora</a><a href="/">Home</a><a href="/cart/">Cart</a><a href="/wishlist/">Wishlist</a>
 {% if user.is_authenticated %}<a href="/orders/">My orders</a><a href="/profile/">Profile</a><a href="/notifications/">Alerts</a>{% if user.is_staff %}<a href="/dashboard/">Dashboard</a><a href="/admin/">Manage store</a>{% endif %}
 <form method="post" action="/accounts/logout/">{% csrf_token %}<button>Log out</button></form>
 {% else %}<a href="/accounts/login/">Log in</a><a href="/signup/">Sign up</a>{% endif %}</div></nav>
