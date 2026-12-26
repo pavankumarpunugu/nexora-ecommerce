@@ -1,6 +1,6 @@
 {% extends "store/base.html" %}{% block body %}
-{% if not browsing %}<section class="hero"><div><h1>Elevate your <span>everyday style</span></h1><p>Fashion, footwear and accessories. Free shipping from ₹1999.</p><a class="btn" href="#shop">Shop the collection</a></div>{% include "store/art.html" with kind="Accessories" %}</section>
-<h2>Shop by category</h2><div class="tiles">{% for c in categories %}<a href="?category={{ c.pk }}#shop"><strong>{{ c.name }}</strong><br>{{ c.n }} product{{ c.n|pluralize }}</a>{% endfor %}</div>
+{% if not browsing %}<section class="hero"><div><h1>Elevate your <span>everyday style</span></h1><p>Fashion, footwear and accessories. Free shipping from ₹1999.</p><a class="btn" href="#shop">Shop the collection</a></div>{% if hero %}<img class="heroimg" src="{{ hero.photo }}" alt="{{ hero.name }}">{% endif %}</section>
+<h2>Shop by category</h2><div class="tiles">{% for c in tiles %}<a href="?category={{ c.pk }}#shop">{% if c.cover %}<img class="cover" src="{{ c.cover.photo }}" alt="" loading="lazy">{% endif %}<strong>{{ c.name }}</strong><br>{{ c.n }} product{{ c.n|pluralize }}</a>{% endfor %}</div>
 {% if best %}<h2>Best sellers</h2><div class="grid">{% for p in best %}<div>{% include "store/card.html" %}</div>{% endfor %}</div>{% endif %}
 {% if featured %}<h2>Featured</h2><div class="grid">{% for p in featured %}<div>{% include "store/card.html" %}</div>{% endfor %}</div>{% endif %}
 {% if trending %}<h2>Trending now</h2><div class="grid">{% for p in trending %}<div>{% include "store/card.html" %}</div>{% endfor %}</div>{% endif %}

@@ -48,7 +48,10 @@ def home(request):
         good = Review.objects.values("product").annotate(a=Avg("rating")).filter(a__gte=g["rating"]).values("product")
         qs = qs.filter(pk__in=good)
     query = g.copy(); query.pop("page", None)
-    return render(request, "store/home.html", {"page": Paginator(qs, 12).get_page(g.get("page")),
+    with_photo = active().exclude(image="", image_url="")
+    categories = list(Category.objects.annotate(n=Count("products", filter=Q(products__is_active=True))).filter(n__gt=0).order_by("name"))
+    for c in categories: c.cover = with_photo.filter(category=c).first()
+    return render(request, "store/home.html", {"hero": with_photo.first(), "tiles": categories,"page": Paginator(qs, 12).get_page(g.get("page")),
         "categories": Category.objects.annotate(n=Count("products", filter=Q(products__is_active=True))).order_by("name"),
         "best": active().annotate(sold=Sum("orderitem__quantity", filter=~Q(orderitem__order__status="cancelled"))).filter(sold__gt=0).order_by("-sold")[:4],
         "praise": Review.objects.filter(rating__gte=4).exclude(comment="").select_related("user", "product")[:3],
