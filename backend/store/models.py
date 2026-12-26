@@ -21,7 +21,15 @@ class Product(models.Model):
     description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     stock = models.PositiveIntegerField(default=0)
-    image_url = models.URLField(blank=True)
+    image_url = models.CharField(max_length=300, blank=True)
+    mrp = models.DecimalField("original price", max_digits=10, decimal_places=2, null=True, blank=True)
+    specs = models.TextField(blank=True, help_text="One per line, like Material: Cotton")
+    featured = models.BooleanField(default=False)
+    views = models.PositiveIntegerField(default=0, editable=False)
+
+    @property
+    def discount(self):
+        return int((self.mrp - self.price) * 100 / self.mrp) if self.mrp and self.mrp > self.price else 0
     image = models.ImageField(upload_to="products/", blank=True)
     brand = models.ForeignKey(Brand, null=True, blank=True, on_delete=models.SET_NULL)
 
@@ -40,6 +48,7 @@ class Order(models.Model):
     shipping = models.DecimalField(max_digits=8, decimal_places=2, default=0)
     payment_method = models.CharField(max_length=4, default="cod", choices=[("cod", "Cash on delivery"), ("card", "Card")])
     paid = models.BooleanField(default=False)
+    delivery = models.CharField(max_length=8, default="standard", choices=[("standard", "Standard"), ("express", "Express (+₹149)")])
     stripe_session = models.CharField(max_length=255, blank=True)
     payment_intent = models.CharField(max_length=255, blank=True)
     pay_url = models.TextField(blank=True)
@@ -114,3 +123,12 @@ class Ticket(models.Model):
 class Subscriber(models.Model):
     email = models.EmailField(unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+class ProductImage(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="gallery")
+    url = models.URLField()
+
+class Visit(models.Model):
+    session = models.CharField(max_length=40)
+    day = models.DateField()
+    class Meta: constraints = [models.UniqueConstraint(fields=["session", "day"], name="one_visit")]

@@ -1,0 +1,1 @@
+{% extends "store/base.html" %}{% block body %}<h1>Image credits</h1>{% for r in rows %}<div class="line">{{ r.product }}: photo by {{ r.author }}, {{ r.license }}, <a href="{{ r.source }}">source</a> (resized)</div>{% empty %}<p>No downloaded photos yet.</p>{% endfor %}{% endblock %}

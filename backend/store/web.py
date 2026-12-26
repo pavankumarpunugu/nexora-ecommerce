@@ -1,3 +1,6 @@
+from django.utils import timezone
+from django.db.models import F
+from .models import Visit
 import stripe
 from django.conf import settings
 from django.views.decorators.http import require_POST
@@ -21,12 +24,18 @@ from django.contrib.auth.forms import UserCreationForm
 from django.core.paginator import Paginator
 from django.shortcuts import render, redirect, get_object_or_404
 from rest_framework import serializers
-from .api import OrderSerializer, stats, dashboard_extra
+from .api import OrderSerializer, stats, dashboard_extra, dashboard_more
 from .models import Category, Product, Order, OrderItem, Coupon, Review, Wishlist, Brand, Address, ReturnRequest, charges
 
 def active(): return Product.objects.filter(is_active=True).select_related("category")
 
+def track(request):
+    if request.user.is_staff: return
+    if not request.session.session_key: request.session.save()
+    Visit.objects.get_or_create(session=request.session.session_key, day=timezone.localdate())
+
 def home(request):
+    track(request)
     qs, g = active(), request.GET
     if g.get("q"): qs = qs.filter(name__icontains=g["q"])
     if g.get("category", "").isdigit(): qs = qs.filter(category_id=g["category"])
@@ -43,11 +52,14 @@ def home(request):
         "categories": Category.objects.annotate(n=Count("products", filter=Q(products__is_active=True))).order_by("name"),
         "best": active().annotate(sold=Sum("orderitem__quantity", filter=~Q(orderitem__order__status="cancelled"))).filter(sold__gt=0).order_by("-sold")[:4],
         "praise": Review.objects.filter(rating__gte=4).exclude(comment="").select_related("user", "product")[:3],
-        "browsing": bool(g), "brands": Brand.objects.order_by("name"), "query": query.urlencode()})
+        "browsing": bool(g), "featured": active().filter(featured=True)[:4], "trending": active().filter(views__gt=0).order_by("-views")[:4], "names": active().values_list("name", flat=True)[:200], "brands": Brand.objects.order_by("name"), "query": query.urlencode()})
 
 def detail(request, pk):
     p = get_object_or_404(active(), pk=pk)
-    return render(request, "store/detail.html", {"p": p, "related": similar(p), "reviews": p.reviews.select_related("user"), "rating": p.reviews.aggregate(a=Avg("rating"))["a"],
+    track(request)
+    if not request.user.is_staff: Product.objects.filter(pk=pk).update(views=F("views") + 1)
+    specs = [line.split(":", 1) for line in p.specs.splitlines() if ":" in line]
+    return render(request, "store/detail.html", {"p": p, "specs": specs, "related": similar(p), "reviews": p.reviews.select_related("user"), "rating": p.reviews.aggregate(a=Avg("rating"))["a"],
         "can_review": bought(request.user, p)})
 
 def cart_lines(request):
@@ -82,7 +94,7 @@ def checkout(request):
             messages.error(request, "That coupon code is not valid.")
             return redirect("checkout")
         address = (request.POST.get("address") or request.POST.get("saved", "")).strip()
-        s = OrderSerializer(data={"address": address,
+        s = OrderSerializer(data={"address": address, "delivery": request.POST.get("delivery", "standard"),
             "items": [{"product": l["p"].pk, "quantity": l["qty"]} for l in lines]}, context={"percent": coupon.percent if coupon else 0})
         try:
             s.is_valid(raise_exception=True)
@@ -150,7 +162,7 @@ def review(request, pk):
 
 @staff_member_required
 def dashboard(request):
-    return render(request, "store/dashboard.html", {"s": stats(), "x": dashboard_extra()})
+    return render(request, "store/dashboard.html", {"s": stats(), "x": dashboard_extra(), "y": dashboard_more()})
 
 @staff_member_required
 def export_csv(request):
@@ -214,3 +226,7 @@ def return_order(request, pk):
         ReturnRequest.objects.get_or_create(order=order, defaults={"reason": reason})
         messages.success(request, "Return requested")
     return redirect("orders")
+
+def credits(request):
+    from .catalog import manifest
+    return render(request, "store/credits.html", {"rows": manifest()})

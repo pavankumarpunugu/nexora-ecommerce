@@ -18,6 +18,7 @@ urlpatterns = [
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema")),
     path("api/products/<int:pk>/recommendations/", extra_api.recommendations),
+    path("image-credits/", web.credits, name="credits"),
     path("contact/", support.contact, name="contact"),
     path("subscribe/", support.subscribe, name="subscribe"),
     path("notifications/", support.notifications, name="notifications"),

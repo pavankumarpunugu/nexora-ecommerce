@@ -27,6 +27,22 @@ a:hover>.pic{transform:translateY(-6px);box-shadow:0 18px 30px #536dff33}
 .msg{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;z-index:9;animation:toast 4s forwards}
 @keyframes toast{0%{opacity:0;transform:translateY(16px)}10%,85%{opacity:1;transform:none}100%{opacity:0;visibility:hidden}}
 @view-transition{navigation:auto}
+
+.wrap{max-width:1240px}body{background:#fbfaff}
+nav{padding:16px 0;background:#fff;color:var(--ink);border-bottom:1px solid #ece9fb}
+.brand{letter-spacing:4px;background:linear-gradient(90deg,#7657ff,#536dff);-webkit-background-clip:text;color:transparent}
+nav a:not(.brand){font-weight:600}nav a:not(.brand):hover{color:var(--violet)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center;background:linear-gradient(120deg,#e7e2ff,#f6f4ff 60%,#dff8fb);border-radius:28px;padding:56px}
+.hero h1{font-size:clamp(36px,5.5vw,68px);letter-spacing:-2px}.hero h1 span{color:var(--violet)}.hero svg{width:100%;max-height:340px}
+h2{margin:48px 0 0;font-size:28px;letter-spacing:-.5px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{display:block;background:#fff;border-radius:20px;padding:12px;box-shadow:0 4px 20px #3b2f8010;transition:.25s}.card:hover{transform:translateY(-8px);box-shadow:0 20px 40px #7657ff30}
+.card .pic{border-radius:14px;transform:none!important;box-shadow:none!important}.pic svg{width:70%;height:70%}
+.card small{display:block;color:#777e93;margin-top:12px;text-transform:uppercase;letter-spacing:1px}.card b{color:var(--violet);font-size:20px}
+.tiles a{background:linear-gradient(135deg,#101426,#4b37b8);border-radius:20px;transition:.2s}.tiles a:hover{transform:translateY(-4px)}
+button,.btn{border-radius:999px;padding:11px 24px}input,select{border-radius:999px}
+form#shop{background:#fff;padding:14px;border-radius:24px;box-shadow:0 4px 20px #3b2f8012;margin-top:32px}#shop input[type=number]{width:110px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:28px}.hero svg{display:none}}
 </style></head><body>
 <div class="bar">Use code WELCOME10 for 10% off your order</div>
 <nav><div class="wrap"><a class="brand" href="/">Nexora</a><a href="/cart/">Cart</a><a href="/wishlist/">Wishlist</a>
@@ -35,6 +51,6 @@ a:hover>.pic{transform:translateY(-6px);box-shadow:0 18px 30px #536dff33}
 {% else %}<a href="/accounts/login/">Log in</a><a href="/signup/">Sign up</a>{% endif %}</div></nav>
 <main class="wrap">{% for m in messages %}<div class="msg" role="status">{{ m }}</div>{% endfor %}{% block body %}{% endblock %}</main>
 <footer class="wrap"><form class="row" method="post" action="/subscribe/">{% csrf_token %}<input type="email" name="email" required placeholder="Email for updates" aria-label="Email"><button>Subscribe</button></form>
-<p><a href="/contact/">Help and contact</a></p>Nexora, a portfolio store. No real payments are taken.</footer><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<p><a href="/contact/">Help and contact</a> · <a href="/image-credits/">Image credits</a></p>Nexora, a portfolio store. No real payments are taken.</footer><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>if(window.gsap&&!matchMedia("(prefers-reduced-motion:reduce)").matches){gsap.from(".hero>*",{y:30,opacity:0,stagger:.12,duration:.7});
 document.querySelectorAll("[data-count]").forEach(e=>{const o={v:0};gsap.to(o,{v:+e.dataset.count,duration:1,onUpdate:()=>e.textContent=Math.round(o.v).toLocaleString("en-IN")})})}</script></body></html>

@@ -53,7 +53,7 @@ class ItemSerializer(serializers.ModelSerializer):
 
 class OrderSerializer(serializers.ModelSerializer):
     items = ItemSerializer(many=True, allow_empty=False)
-    class Meta: model = Order; fields = ["id", "address", "status", "total", "created_at", "items"]; read_only_fields = ["status", "total"]
+    class Meta: model = Order; fields = ["id", "address", "delivery", "status", "total", "created_at", "items"]; read_only_fields = ["status", "total"]
     @transaction.atomic
     def create(self, data):
         items = data.pop("items")
@@ -66,6 +66,9 @@ class OrderSerializer(serializers.ModelSerializer):
             StockLog.objects.create(product=product, change=-qty, reason=f"Order #{order.pk}")
             order.total += product.price * qty
         c = charges(order.total, self.context.get("percent", 0))
+        if order.delivery == "express":
+            c["shipping"] += 149
+            c["total"] += 149
         order.total, order.tax, order.shipping = c["total"], c["tax"], c["shipping"]
         order.save()
         return order
@@ -115,3 +118,18 @@ def dashboard_extra():
         "monthly": [{"month": r["m"].strftime("%b %Y"), "revenue": r["t"]} for r in good.annotate(m=TruncMonth("created_at")).values("m").annotate(t=Sum("total")).order_by("m")],
         "status": list(Order.objects.values("status").annotate(n=Count("id")).order_by("status")),
     }
+
+def dashboard_more():
+    from datetime import timedelta
+    from django.db.models.functions import TruncWeek, TruncYear
+    from django.utils import timezone
+    from .models import Visit
+    since = timezone.now() - timedelta(30)
+    visitors = Visit.objects.filter(day__gte=since.date()).values("session").distinct().count()
+    orders = Order.sales().filter(created_at__gte=since, user__is_staff=False).count()
+    def by(trunc, fmt):
+        rows = Order.sales().annotate(p=trunc("created_at")).values("p").annotate(t=Sum("total")).order_by("p")
+        return [{"label": r["p"].strftime(fmt), "revenue": r["t"]} for r in rows]
+    return {"visitors": visitors, "conversion": round(orders * 100 / visitors, 1) if visitors else None,
+            "weekly": by(TruncWeek, "%d %b %y"), "yearly": by(TruncYear, "%Y"),
+            "viewed": list(Product.objects.filter(views__gt=0).order_by("-views").values("name", "views")[:5])}

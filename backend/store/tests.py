@@ -135,3 +135,33 @@ class DemoPayTests(APITestCase):
         o.refresh_from_db(); self.assertFalse(o.paid)
         self.client.post(url, {"outcome": "success"})
         o.refresh_from_db(); self.assertTrue(o.paid)
+
+class ShopExtraTests(APITestCase):
+    def test_views_discount_express(self):
+        User.objects.create_user("x", password="pass12345")
+        User.objects.create_user("adm", password="pass12345", is_staff=True)
+        p = Product.objects.create(category=Category.objects.create(name="C"), name="P", price=100, mrp=200, stock=3, specs="Material: Cotton")
+        self.assertContains(self.client.get(f"/product/{p.pk}/"), "Cotton")
+        p.refresh_from_db()
+        self.assertEqual((p.views, p.discount), (1, 50))
+        self.client.login(username="x", password="pass12345")
+        self.client.post("/cart/", {"product": p.pk, "qty": 1, "action": "add"})
+        self.client.post("/checkout/", {"address": "a", "delivery": "express"})
+        self.assertEqual(float(Order.objects.get().shipping), 248)
+        self.client.login(username="adm", password="pass12345")
+        self.assertContains(self.client.get("/dashboard/"), "Conversion rate")
+
+class ImageTests(APITestCase):
+    def test_strict_match_and_seed(self):
+        import json
+        from unittest.mock import patch
+        from django.core.management import call_command
+        from store.management.commands.fetch_images import find
+        def page(title): return {"query": {"pages": {"1": {"title": title, "imageinfo": [{"mime": "image/jpeg", "extmetadata": {"LicenseShortName": {"value": "CC BY 4.0"}}}]}}}}
+        with patch("store.management.commands.fetch_images.get", return_value=json.dumps(page("File:iPhone 14 front.jpg"))):
+            self.assertIsNone(find("iPhone 15"))
+        with patch("store.management.commands.fetch_images.get", return_value=json.dumps(page("File:iPhone 15 front.jpg"))):
+            self.assertIsNotNone(find("iPhone 15"))
+        call_command("seed", verbosity=0); call_command("seed", verbosity=0)
+        self.assertEqual(Product.objects.filter(name="iPhone 15").count(), 1)
+        self.assertEqual(self.client.get("/image-credits/").status_code, 200)

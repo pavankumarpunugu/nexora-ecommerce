@@ -1,12 +1,17 @@
 from django.contrib import admin
-from .models import Category, Product, Order, OrderItem
+from .models import ProductImage, Category, Product, Order, OrderItem
 
 class Items(admin.TabularInline):
     model = OrderItem
     extra = 0
 
+class Photos(admin.TabularInline):
+    model = ProductImage
+    extra = 2
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
+    inlines = [Photos]
     list_display = ["name", "category", "price", "stock", "is_active"]
     list_editable = ["price", "stock", "is_active"]
     search_fields = ["name"]
