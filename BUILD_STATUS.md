@@ -8,7 +8,7 @@ forecast, customer segments. Product photo downloader (tested with mocks only).
 ## Not done
 - Product variants, cart drawer, live search thumbnails, quick view, multi-step checkout, full tracking timeline
 - Guest cart merge and database cart, information/policy pages
-- Product photographs (none included), banners and lifestyle imagery
+- Banners and lifestyle imagery; product photos are demo links from DummyJSON, loaded at deploy
 - Custom admin CRUD pages (Django admin is used), inventory/customer CSV, audit log, settings page
 - AI shopping assistant, Cloudinary, custom user, separate apps, pytest, Bootstrap, AOS, icons, skeletons
 

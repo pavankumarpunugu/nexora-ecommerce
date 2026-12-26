@@ -165,3 +165,14 @@ class ImageTests(APITestCase):
         call_command("seed", verbosity=0); call_command("seed", verbosity=0)
         self.assertEqual(Product.objects.filter(name="iPhone 15").count(), 1)
         self.assertEqual(self.client.get("/image-credits/").status_code, 200)
+
+class ImportPhotoTests(APITestCase):
+    def test_import_is_safe_to_rerun(self):
+        from unittest.mock import patch
+        from django.core.management import call_command
+        item = {"title": "Phone X", "category": "smartphones", "price": 10, "discountPercentage": 20,
+                "thumbnail": "https://e.com/t.jpg", "images": ["https://e.com/1.jpg", "https://e.com/2.jpg"]}
+        with patch("store.management.commands.import_photos.fetch", return_value=[item]):
+            call_command("import_photos", verbosity=0); call_command("import_photos", verbosity=0)
+        p = Product.objects.get(name="Phone X")
+        self.assertEqual((p.image_url, p.gallery.count(), p.discount > 0), ("https://e.com/1.jpg", 1, True))

@@ -32,3 +32,6 @@ Set `STRIPE_SECRET_KEY`. Add a webhook to `/stripe/webhook/` for `checkout.sessi
 Support tickets, newsletter sign-ups, order alerts, rate limiting, Swagger docs at `/api/docs/`, and a `render.yaml` blueprint.
 
 Without a Stripe key, card orders use a clearly labelled demo payment page.
+
+## Demo product photos
+`python manage.py import_photos` loads demo products and photo links from dummyjson.com (runs during the Render build).
